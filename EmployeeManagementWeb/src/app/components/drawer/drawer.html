@@ -1,0 +1,48 @@
+<div
+  class="flex fixed inset-0 z-50 justify-end transition-opacity duration-300 ease-in-out"
+  [class.invisible]="!isOpen"
+  [class.opacity-0]="!isOpen"
+  [class.opacity-100]="isOpen"
+>
+  <!-- Backdrop -->
+  <div
+    class="absolute inset-0 bg-black bg-opacity-50 transition-opacity"
+    (click)="closeDrawer()"
+  ></div>
+
+  <!-- Drawer Panel -->
+  <div
+    class="relative w-full max-w-md h-full bg-white shadow-xl transition-transform duration-300 ease-in-out transform"
+    [class.translate-x-full]="!isOpen"
+    [class.translate-x-0]="isOpen"
+  >
+    <!-- Header -->
+    <div class="flex justify-between items-center px-4 py-3 border-b">
+      <h2 class="text-lg font-semibold text-gray-800">{{ title }}</h2>
+      <button
+        (click)="closeDrawer()"
+        class="text-gray-500 hover:text-gray-700 focus:outline-none"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-6 h-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="p-4 overflow-y-auto h-[calc(100%-60px)]">
+      <ng-content></ng-content>
+    </div>
+  </div>
+</div>

@@ -8,4 +8,5 @@ public class CreateUpdateEmployeeDto
     public string Code { get; set; } = null!;
     public string Department { get; set; } = null!;
     public decimal Salary { get; set; }
+    public string? AvatarUrl { get; set; }
 }

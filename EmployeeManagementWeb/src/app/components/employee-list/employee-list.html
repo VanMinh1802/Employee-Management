@@ -1,0 +1,94 @@
+@let employees = employees$();
+<div class="container p-4 mx-auto">
+  <h2 class="mb-4 font-bold text-2l">Danh sách Nhân Viên</h2>
+  <button
+    (click)="logout()"
+    class="px-4 py-2 font-bold text-white bg-gray-500 rounded hover:bg-gray-700"
+  >
+    Đăng xuất
+  </button>
+  <!--Nút thêm mới-->
+  @if(authService.isAdmin()) {
+  <button
+    (click)="onAddNew()"
+    class="px-4 py-2 mb-4 font-bold text-white bg-blue-500 rounded hover:bg-blue-700"
+  >
+    + Thêm mới nhân viên
+  </button>
+  }
+
+  <p-drawer
+    [visible]="isDrawerOpen()"
+    (visibleChange)="isDrawerOpen.set($event)"
+    [header]="selectedEmployee() ? 'Cập Nhật Nhân Viên' : 'Thêm Mới Nhân Viên'"
+    position="right"
+    [style]="{ width: '450px' }"
+  >
+    <app-add-employee
+      [employeeToEdit]="selectedEmployee()"
+      (saved)="onEmployeeSaved()"
+      (cancelled)="closeDrawer()"
+    >
+    </app-add-employee>
+  </p-drawer>
+
+  <!--Bảng danh sách-->
+  <div class="card">
+    <p-table
+      [value]="employees"
+      stripedRows
+      [tableStyle]="{ 'min-width': '50rem' }"
+      [paginator]="true"
+      [rows]="pageSize"
+      [totalRecords]="totalRecords()"
+      [lazy]="true"
+      (onLazyLoad)="loadEmployeesLazy($event)"
+      [rowsPerPageOptions]="[5, 10, 20]"
+      [showJumpToPageDropdown]="true"
+      [showPageLinks]="false"
+    >
+      <ng-template #header>
+        <tr>
+          <th>Mã NV</th>
+          <th>Tên (Name)</th>
+          <th>Họ Tên (Full Name)</th>
+          <th>Phòng ban</th>
+          <th>Lương</th>
+          <th>Hành động</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-employee>
+        <tr>
+          <td>{{ employee.code }}</td>
+          <td>{{ employee.name }}</td>
+          <td>{{ employee.fullName }}</td>
+          <td>{{ employee.department }}</td>
+          <td>{{ employee.salary | number }} VNĐ</td>
+          <td>
+            @if(authService.isAdmin()) {
+            <button
+              (click)="editEmployee(employee)"
+              class="mr-3 font-medium text-blue-600 dark:text-blue-500 hover:underline"
+            >
+              Sửa
+            </button>
+            <button
+              (click)="deleteEmployee(employee.id ?? '')"
+              class="font-medium text-red-600 dark:text-red-500 hover:underline"
+            >
+              Xóa
+            </button>
+            } @else {
+            <span class="italic text-gray-500">Chỉ xem</span>
+            }
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="6" class="p-4 text-center text-gray-500">Chưa có nhân viên nào.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

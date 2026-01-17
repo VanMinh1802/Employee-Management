@@ -1,0 +1,125 @@
+<div class="container p-4 mx-auto max-w-lg">
+  <h2 class="mb-6 text-2xl font-bold text-gray-800">
+    {{ employeeToEdit ? 'Cập Nhật Nhân Viên' : 'Thêm Mới Nhân Viên' }}
+  </h2>
+
+  <form
+    (ngSubmit)="onSave()"
+    #employeeForm="ngForm"
+    class="px-8 pt-6 pb-8 mb-4 bg-white rounded shadow-md"
+  >
+    <div class="flex flex-col items-center mb-6">
+      <div
+        class="overflow-hidden relative mb-3 w-24 h-24 rounded-full border-2 border-gray-300 shadow-sm"
+      >
+        @if (avatarPreview) {
+        <img [src]="avatarPreview" class="object-cover w-full h-full" alt="Avatar" />
+        } @else {
+        <div class="flex justify-center items-center w-full h-full text-gray-400 bg-gray-100">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-12 h-12"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </div>
+        }
+      </div>
+
+      <label class="cursor-pointer">
+        <span
+          class="px-4 py-2 text-sm font-semibold text-blue-600 bg-blue-50 rounded-lg border border-blue-200 transition-colors hover:bg-blue-100"
+        >
+          📷 Chọn ảnh
+        </span>
+        <input type="file" class="hidden" accept="image/*" (change)="onFileSelected($event)" />
+      </label>
+    </div>
+    <!-- Mã Nhân Viên -->
+    <div class="mb-4">
+      <label class="block mb-2 text-sm font-bold text-gray-700"> Mã Nhân Viên </label>
+      <input
+        type="text"
+        [(ngModel)]="newEmployee.code"
+        name="code"
+        required
+        class="px-3 py-2 w-full leading-tight text-gray-700 rounded border shadow appearance-none focus:outline-none focus:shadow-outline"
+        placeholder="Ví dụ: NV001"
+      />
+    </div>
+
+    <!-- Tên (Name) -->
+    <div class="mb-4">
+      <label class="block mb-2 text-sm font-bold text-gray-700"> Tên (Name) </label>
+      <input
+        type="text"
+        [(ngModel)]="newEmployee.name"
+        name="name"
+        required
+        class="px-3 py-2 w-full leading-tight text-gray-700 rounded border shadow appearance-none focus:outline-none focus:shadow-outline"
+        placeholder="Tên (Ví dụ: A)"
+      />
+    </div>
+
+    <!-- Họ Tên -->
+    <div class="mb-4">
+      <label class="block mb-2 text-sm font-bold text-gray-700"> Họ Tên </label>
+      <input
+        type="text"
+        [(ngModel)]="newEmployee.fullName"
+        name="fullName"
+        required
+        class="px-3 py-2 w-full leading-tight text-gray-700 rounded border shadow appearance-none focus:outline-none focus:shadow-outline"
+        placeholder="Nguyễn Văn A"
+      />
+    </div>
+
+    <!-- Phòng Ban -->
+    <div class="mb-4">
+      <label class="block mb-2 text-sm font-bold text-gray-700"> Phòng Ban </label>
+      <input
+        type="text"
+        [(ngModel)]="newEmployee.department"
+        name="department"
+        class="px-3 py-2 w-full leading-tight text-gray-700 rounded border shadow appearance-none focus:outline-none focus:shadow-outline"
+        placeholder="IT, HR, Marketing..."
+      />
+    </div>
+
+    <!-- Lương -->
+    <div class="mb-6">
+      <label class="block mb-2 text-sm font-bold text-gray-700"> Lương </label>
+      <input
+        type="number"
+        [(ngModel)]="newEmployee.salary"
+        name="salary"
+        class="px-3 py-2 w-full leading-tight text-gray-700 rounded border shadow appearance-none focus:outline-none focus:shadow-outline"
+      />
+    </div>
+
+    <!-- Nút Bấm -->
+    <div class="flex justify-between items-center">
+      <button
+        type="submit"
+        [disabled]="!employeeForm.form.valid"
+        class="px-4 py-2 font-bold text-white bg-blue-500 rounded hover:bg-blue-700 focus:outline-none focus:shadow-outline disabled:opacity-50"
+      >
+        Lưu Lại
+      </button>
+
+      <button
+        type="button"
+        (click)="cancel()"
+        class="inline-block text-sm font-bold text-blue-500 align-baseline cursor-pointer hover:text-blue-800"
+      >
+        Hủy bỏ
+      </button>
+    </div>
+  </form>
+</div>

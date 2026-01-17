@@ -9,4 +9,6 @@ public class EmployeeDto
     public string Code { get; set; } = null!;
     public string Department { get; set; } = null!;
     public decimal Salary { get; set; }
+
+    public string? AvatarUrl { get; set; }
 }

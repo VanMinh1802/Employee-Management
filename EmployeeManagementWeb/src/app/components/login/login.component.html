@@ -1,0 +1,45 @@
+<div class="flex justify-center items-center h-full">
+  <p-toast></p-toast>
+
+  <p-card header="Đăng Nhập" [style]="{ width: '400px' }" styleClass="shadow-lg">
+    <form (ngSubmit)="login()">
+      <div class="flex flex-col gap-2 mb-4">
+        <label for="username" class="font-semibold">Tài khoản</label>
+        <input
+          pInputText
+          id="username"
+          [(ngModel)]="model.username"
+          name="username"
+          class="w-full"
+          placeholder="Nhập username (ví dụ: admin)"
+          required
+        />
+      </div>
+
+      <div class="flex flex-col gap-2 mb-6">
+        <label for="password" class="font-semibold">Mật khẩu</label>
+        <p-password
+          id="password"
+          [(ngModel)]="model.password"
+          name="password"
+          [feedback]="false"
+          [toggleMask]="true"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+          placeholder="Nhập mật khẩu"
+          required
+        >
+        </p-password>
+      </div>
+
+      <p-button
+        label="Đăng Nhập"
+        type="submit"
+        [loading]="loading"
+        styleClass="w-full"
+        [disabled]="!model.username || !model.password"
+      >
+      </p-button>
+    </form>
+  </p-card>
+</div>

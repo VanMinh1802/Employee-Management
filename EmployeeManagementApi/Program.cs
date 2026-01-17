@@ -14,6 +14,9 @@ var builder = WebApplication.CreateBuilder(args);
 //Lay cau hinh tu EmployeeDatabase trong appsettings.json va nap vao class EmployeeDatabaseSettings
 builder.Services.Configure<EmployeeDatabaseSettings>(builder.Configuration.GetSection("EmployeeStoreDatabase"));
 //dang ky EmployeeService vao he thong
+//builder.Services.AddSingleton<IEmployeeService, EmployeeService>();
+
+//tạo mới mỗi khi có request đến, an toàn hơn trong môi trường web
 builder.Services.AddSingleton<IEmployeeService, EmployeeService>();
 
 // 1. Đăng ký AutoMapper
@@ -72,9 +75,15 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowAngularApp"); // Kich hoat CORS
 
+//cho phep truy cap vao folder wwwroot qua duong dan http://localhost:5055/images/...
+app.UseStaticFiles();
+
 app.UseAuthentication();//su dung xac thuc
 
 app.UseAuthorization();//su dung phan quyen
+
+//Dang ky middleware xu ly loi toan cuc
+app.UseMiddleware<EmployeeManagementApi.Middleware.ExceptionMiddleware>();
 
 app.MapControllers();//map cac duong dan API
 
