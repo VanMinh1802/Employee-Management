@@ -17,9 +17,17 @@ using Microsoft.OpenApi.Models;
 using System.Text;
 using System.Threading.RateLimiting;
 
+using Serilog;
+
 MongoClassMapConfig.Configure();
 
 var builder = WebApplication.CreateBuilder(args);
+
+// NEW: Configure Serilog
+builder.Host.UseSerilog((context, parser, configuration) =>
+{
+  configuration.ReadFrom.Configuration(context.Configuration);
+});
 
 // =========================================================================
 // 1. CONFIGURATION & SERVICES
@@ -169,6 +177,9 @@ var app = builder.Build();
 // =========================================================================
 
 app.UseExceptionHandler();
+
+// NEW: Structured Request Logging
+app.UseSerilogRequestLogging();
 
 // 2.1. Data Seeding (Consolidated)
 using (var scope = app.Services.CreateScope())
