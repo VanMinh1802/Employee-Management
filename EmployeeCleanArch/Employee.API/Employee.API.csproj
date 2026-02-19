@@ -7,6 +7,11 @@
 	  <UserSecretsId>1acc31c7-628e-4af4-9f2a-f8c9abca5a84</UserSecretsId>
   </PropertyGroup>
 
+  <!-- Allow integration tests to access Program class -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Employee.IntegrationTests" />
+  </ItemGroup>
+
 	<ItemGroup>
 		<PackageReference Include="Carter" Version="8.2.1" />
 		<PackageReference Include="Carter.Analyzers" Version="8.2.1" />

@@ -210,3 +210,6 @@ app.MapCarter();
 app.MapHealthChecks("/health");
 
 app.Run();
+
+// Required for WebApplicationFactory<Program> in integration tests
+public partial class Program { }
