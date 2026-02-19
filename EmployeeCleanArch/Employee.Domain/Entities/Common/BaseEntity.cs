@@ -4,8 +4,9 @@ namespace Employee.Domain.Entities.Common
 {
   public abstract class BaseEntity
   {
-    // Trong Domain chúng ta dùng string. 
-    // File MongoDbConfig ở Infrastructure sẽ tự lo việc map sang ObjectId.
+    // [TEST] Intentional syntax error to test CI pipeline
+    public string BrokenField = ;  // ← Lỗi cú pháp! Thiếu giá trị
+
     public string Id { get; set; } = null!;
 
     public bool IsDeleted { get; set; } = false;
