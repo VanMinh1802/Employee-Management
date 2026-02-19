@@ -1,0 +1,63 @@
+# ============================================================
+# CI Pipeline: Build + Test on every push and pull request
+# ============================================================
+
+name: CI - Build & Test
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'EmployeeCleanArch/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'EmployeeCleanArch/**'
+      - '.github/workflows/ci.yml'
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  WORKING_DIR: './EmployeeCleanArch'
+
+jobs:
+  build-and-test:
+    name: Build & Test (.NET 8)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.WORKING_DIR }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('EmployeeCleanArch/**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore dependencies
+        run: dotnet restore EmployeeCleanArch.sln
+
+      - name: Build
+        run: dotnet build EmployeeCleanArch.sln --no-restore --configuration Release
+
+      - name: Run Tests
+        run: dotnet test EmployeeCleanArch.sln --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
+
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: "EmployeeCleanArch/**/TestResults/*.trx"
+          retention-days: 30
