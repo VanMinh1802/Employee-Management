@@ -1,0 +1,28 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Employee.Domain -> D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Domain\bin\Debug\net8.0\Employee.Domain.dll
+  Employee.Application -> D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Application\bin\Debug\net8.0\Employee.Application.dll
+  Employee.UnitTests -> D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\bin\Debug\net8.0\Employee.UnitTests.dll
+Test run for D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\bin\Debug\net8.0\Employee.UnitTests.dll (.NETCoreApp,Version=v8.0)
+VSTest version 18.0.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+  Failed Employee.UnitTests.Features.Payroll.PayrollProcessingServiceTests.CalculatePayrollAsync_ShouldUseBatchSettingsFetch_OPT1 [75 ms]
+  Error Message:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Stack Trace:
+     at Employee.Application.Features.Payroll.Services.PayrollProcessingService.CalculatePayrollAsync(String month, String year) in D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Application\Features\Payroll\Services\PayrollProcessingService.cs:line 175
+   at Employee.Application.Features.Payroll.Services.PayrollProcessingService.CalculatePayrollAsync(String month, String year) in D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Application\Features\Payroll\Services\PayrollProcessingService.cs:line 199
+   at Employee.UnitTests.Features.Payroll.PayrollProcessingServiceTests.CalculatePayrollAsync_ShouldUseBatchSettingsFetch_OPT1() in D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Payroll\PayrollProcessingServiceTests.cs:line 90
+--- End of stack trace from previous location ---
+  Failed Employee.UnitTests.Features.Payroll.PayrollProcessingServiceTests.CalculatePayrollAsync_ShouldUseBatchPayrollFetch_OPT2 [5 ms]
+  Error Message:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Stack Trace:
+     at Employee.Application.Features.Payroll.Services.PayrollProcessingService.CalculatePayrollAsync(String month, String year) in D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Application\Features\Payroll\Services\PayrollProcessingService.cs:line 175
+   at Employee.Application.Features.Payroll.Services.PayrollProcessingService.CalculatePayrollAsync(String month, String year) in D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Application\Features\Payroll\Services\PayrollProcessingService.cs:line 199
+   at Employee.UnitTests.Features.Payroll.PayrollProcessingServiceTests.CalculatePayrollAsync_ShouldUseBatchPayrollFetch_OPT2() in D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Payroll\PayrollProcessingServiceTests.cs:line 137
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     2, Passed:     3, Skipped:     0, Total:     5, Duration: 91 ms - Employee.UnitTests.dll (net8.0)

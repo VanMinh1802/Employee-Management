@@ -1,0 +1,198 @@
+# Phân Tích Thực Thể: LeaveRequest (Chi Tiết Tuyệt Đối)
+
+Module nghỉ phép là một trong những quy trình phức tạp nhất vì đòi hỏi tính toán chính xác, quản lý trạng thái và đồng bộ với nhiều hệ thống khác.
+
+---
+
+## 🏗️ 1. Cấu Trúc Dữ Liệu - Ba Thực Thể Liên Kết
+
+### A. LeaveRequest (Đơn nghỉ phép)
+| Field | Type | Description | Ràng buộc |
+| :--- | :--- | :--- | :--- |
+| [Id](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.API/Endpoints/HumanResource/EmployeeHandlers.cs#35-48) | string (GUID) | Định danh duy nhất. | Primary Key. |
+| [EmployeeId](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Infrastructure/Repositories/HumanResource/EmployeeRepository.cs#137-150) | string | Người tạo đơn (Lấy từ JWT Token). | FK to Employee. |
+| [LeaveType](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Domain/Entities/Leave/LeaveType.cs#6-35) | string | Loại phép (Annual, Sick, Unpaid). | FK to LeaveType. |
+| `FromDate` | DateTime | Ngày bắt đầu nghỉ. | Required, phải <= ToDate. |
+| `ToDate` | DateTime | Ngày kết thúc nghỉ. | Required. |
+| `Reason` | string | Lý do xin nghỉ. | Required. |
+| `Status` | string | Pending/Approved/Rejected/Cancelled. | Default: "Pending". |
+| `ManagerComment` | string? | Lý do từ chối hoặc ghi chú. | Optional. |
+| `ApprovedBy` | string? | ID người duyệt. | Nullable. |
+
+### B. LeaveAllocation (Quỹ phép cá nhân)
+Đây là "ví tiền" phép của nhân viên, quản lý theo năm.
+
+| Field | Type | Description | Logic tính toán |
+| :--- | :--- | :--- | :--- |
+| [EmployeeId](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Infrastructure/Repositories/HumanResource/EmployeeRepository.cs#137-150) | string | Chủ sở hữu. | FK to Employee. |
+| `LeaveTypeId` | string | Loại phép. | FK to LeaveType. |
+| [Year](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Application/Features/HumanResource/Commands/CreateEmployee/CreateEmployeeValidator.cs#36-44) | string | Năm áp dụng ("2026"). | Mỗi năm 1 bản ghi riêng. |
+| `NumberOfDays` | double | Số ngày được cấp đầu kỳ. | Gán lúc Onboarding. |
+| `AccruedDays` | double | Số ngày cộng dồn theo tháng. | += AccrualRate (nếu IsAccrual). |
+| [UsedDays](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Application/Features/Leave/Services/LeaveAllocationService.cs#132-141) | double | Số ngày đã sử dụng. | += khi Approved, -= khi Cancel/Refund. |
+| `CurrentBalance` | computed | `NumberOfDays + AccruedDays - UsedDays` | Computed property, không lưu DB. |
+
+### C. LeaveType (Danh mục loại phép)
+Cấu hình toàn hệ thống về mỗi loại phép.
+
+| Field | Type | Description | Ảnh hưởng |
+| :--- | :--- | :--- | :--- |
+| [Name](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Infrastructure/Repositories/HumanResource/EmployeeRepository.cs#115-136) | string | Tên (Annual Leave, Sick Leave). | - |
+| [Code](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Infrastructure/Repositories/HumanResource/EmployeeRepository.cs#56-58) | string | Mã viết tắt (AL, SL). | - |
+| `DefaultDaysPerYear` | int | Số ngày cấp mặc định (12 ngày). | Áp dụng khi Onboarding NV mới. |
+| `IsAccrual` | bool | Có cộng dồn theo tháng không? | Nếu true → Job hàng tháng cộng thêm. |
+| `AccrualRatePerMonth` | double | Tỉ lệ cộng thêm mỗi tháng (1.0 ngày). | Ví dụ: 12 ngày/năm ≈ 1 ngày/tháng. |
+| `AllowCarryForward` | bool | Cho phép chuyển phép sang năm sau? | Nếu false → Reset về 0 hàng năm. |
+| `IsSandwichRuleApplied` | bool | Áp dụng luật Sandwich? | Nếu nghỉ T6-T2 → Tính bao gồm T7/CN. |
+
+---
+
+## 🔄 2. Vòng Đời Đơn Nghỉ Phép (State Machine)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending : Nhân viên tạo đơn
+    Pending --> Approved : Manager duyệt (Trừ quỹ phép)
+    Pending --> Rejected : Manager từ chối
+    Pending --> Cancelled : Nhân viên tự hủy
+    Approved --> Cancelled : Nhân viên hủy sau khi duyệt (Hoàn phép)
+    Approved --> [*] : Kết thúc
+    Rejected --> [*]
+    Cancelled --> [*]
+    
+    note right of Approved
+        Khi chuyển sang Approved:
+        - Gọi UpdateUsedDays
+        - Gửi Email thông báo
+        - Ghi Audit Log
+    end note
+```
+
+---
+
+## 🧮 3. Logic Tính Toán Ngày Nghỉ Thực Tế (DateHelper)
+
+Hệ thống không tính theo số ngày lịch mà theo **Working Days** (Ngày làm việc).
+
+**Quy tắc:**
+- Loại bỏ **Thứ 7** và **Chủ Nhật**.
+- Loại bỏ các **ngày lễ** (nếu có cấu hình).
+- Tính **bao gồm** cả ngày FromDate và ToDate.
+
+**Ví dụ:**
+- Nghỉ từ Thứ 6 (01/02) đến Thứ 2 (04/02):
+  - Lịch: 4 ngày (01, 02, 03, 04).
+  - Working Days: **2 ngày** (Thứ 6 và Thứ 2). Bỏ T7, CN.
+
+```mermaid
+flowchart TD
+    Input[FromDate & ToDate] --> Loop[Duyệt từng ngày]
+    Loop --> CheckWeekend{Thứ 7 hoặc CN?}
+    CheckWeekend -- Yes --> Skip[Bỏ qua]
+    CheckWeekend -- No --> Count[Cộng vào tổng]
+    Skip & Count --> Next{Còn ngày?}
+    Next -- Yes --> Loop
+    Next -- No --> Result([Trả về Working Days])
+```
+
+---
+
+## 🛠️ 4. Quy Trình Create Leave Request (Chi Tiết Handler)
+
+```mermaid
+sequenceDiagram
+    participant U as User (Frontend)
+    participant H as CreateLeaveRequestHandler
+    participant R as LeaveRequestRepo
+    participant S as LeaveAllocationService
+    participant DH as DateHelper
+
+    U->>H: Gửi đơn nghỉ phép
+    H->>H: Validate: ToDate >= FromDate
+    alt Ngày không hợp lệ
+        H-->>U: ValidationException (400)
+    end
+    
+    H->>R: ExistsOverlapAsync(EmployeeId, FromDate, ToDate)
+    alt Có đơn trùng lịch
+        R-->>H: True
+        H-->>U: ConflictException: "Đã có đơn trong khoảng thời gian này"
+    end
+    
+    H->>DH: CountWorkingDays(FromDate, ToDate)
+    DH-->>H: daysRequested = 5
+    
+    H->>S: GetByEmployeeAndTypeAsync(EmployeeId, LeaveType, Year)
+    S-->>H: CurrentBalance = 8
+    
+    alt Số dư không đủ
+        H-->>U: ValidationException: "Không đủ phép"
+    end
+    
+    H->>R: CreateAsync(LeaveRequest)
+    R-->>H: Success
+    H-->>U: Return LeaveRequestDto (Status: Pending)
+```
+
+---
+
+## ✅ 5. Quy Trình Review (Duyệt/Từ chối)
+
+Logic này được xử lý bởi [ReviewLeaveRequestHandler](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Application/Features/Leave/Commands/ReviewLeaveRequest/ReviewLeaveRequestHandler.cs#14-23).
+
+**Các bước:**
+1. Lấy đơn từ DB theo [Id](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.API/Endpoints/HumanResource/EmployeeHandlers.cs#35-48).
+2. Lưu trạng thái cũ (để Audit).
+3. Cập nhật `Status`, `ManagerComment`, `ApprovedBy`.
+4. **Nếu Status = "Approved":**
+   - Tính lại `Working Days` bằng [DateHelper](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Application/Common/Utils/DateHelper.cs#3-20).
+   - Gọi `LeaveAllocationService.UpdateUsedDaysAsync()` để trừ quỹ phép.
+5. Ghi Audit Log.
+
+**Edge Case quan trọng:**
+- Nếu đơn đã Approved nhưng sau đó bị Cancel → Phải gọi [RefundDaysAsync()](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Application/Features/Leave/Services/LeaveAllocationService.cs#142-152) để hoàn lại phép.
+
+---
+
+## 🔁 6. Cơ Chế Accrual (Cộng Dồn Phép Hàng Tháng)
+
+Một số loại phép (Annual Leave) được cộng dồn theo tháng thay vì cấp 1 lần đầu năm.
+
+**Logic:**
+- Job tự động chạy **ngày 1 hàng tháng** (hoặc bằng Cron Expression).
+- Quét tất cả [LeaveType](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Domain/Entities/Leave/LeaveType.cs#6-35) có `IsAccrual = true`.
+- Với mỗi Employee (Status = Active):
+  - Lấy [LeaveAllocation](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Domain/Entities/Leave/LeaveAllocation.cs#6-24) tương ứng.
+  - Cộng: `AccruedDays += AccrualRatePerMonth`.
+
+**Công thức:**
+- Nếu 1 năm có 12 ngày phép → Mỗi tháng cộng **1 ngày**.
+- Nếu AccrualRate = 1.25 → Mỗi tháng cộng **1.25 ngày** (15 ngày/năm).
+
+---
+
+## 🔐 7. Bảo Mật & Phân Quyền
+
+- **Tạo đơn (Create)**: Mọi Employee đã đăng nhập.
+- **Xem đơn của mình**: Mọi Employee.
+- **Duyệt đơn (Review)**: Chỉ Manager hoặc HR.
+- **Hủy đơn Approved**: Chỉ HR hoặc Admin (vì liên quan đến refund phép).
+
+---
+
+## 📊 8. Tích Hợp Với Module Khác
+
+| Module | Tích hợp | Cách thức |
+| :--- | :--- | :--- |
+| **Employee** | Lấy thông tin NV để hiển thị tên. | Query [EmployeeRepository](file:///d:/C_Sharp_.Net/tutorial_project/EmployeeCleanArch/Employee.Infrastructure/Repositories/HumanResource/EmployeeRepository.cs#8-151). |
+| **Payroll** | Nghỉ không lương → Trừ lương. | Payroll đọc LeaveRequest (Status=Approved, Type=Unpaid). |
+| **Attendance** | Nghỉ phép đã duyệt không tính đi muộn. | Kiểm tra khoảng ngày nghỉ khi tính công. |
+| **Notification** | Gửi Email khi đơn được duyệt/từ chối. | Event-driven (MediatR Events). |
+
+---
+
+## 💡 Các Lưu Ý Đặc Biệt
+
+1. **Transaction trong Approval**: Quá trình Duyệt + Trừ phép phải trong 1 Transaction để tránh lỗi "Duyệt rồi nhưng phép không trừ".
+2. **Sandwich Rule**: Nếu bật `IsSand wichRuleApplied` → Nghỉ T6-T2 sẽ tính cả T7/CN vào UsedDays.
+3. **Carry Forward**: Logic này chạy cuối năm, kiểm tra `AllowCarryForward` và `MaxCarryForwardDays` để chuyển phép dư sang năm sau.

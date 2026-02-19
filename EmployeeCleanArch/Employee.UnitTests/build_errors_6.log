@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Employee.Domain -> D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Domain\bin\Debug\net8.0\Employee.Domain.dll
+  Employee.Application -> D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Application\bin\Debug\net8.0\Employee.Application.dll
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\HumanResource\ContractServiceTests.cs(22,31): error CS0246: The type or namespace name 'IAuditLogService' could not be found (are you missing a using directive or an assembly reference?) [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+
+Build FAILED.
+
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\HumanResource\ContractServiceTests.cs(22,31): error CS0246: The type or namespace name 'IAuditLogService' could not be found (are you missing a using directive or an assembly reference?) [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:01.99

@@ -1,0 +1,19 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Employee.Domain -> D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Domain\bin\Debug\net8.0\Employee.Domain.dll
+  Employee.Application -> D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Application\bin\Debug\net8.0\Employee.Application.dll
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Attendance\AttendanceServiceTests.cs(23,12): warning CS8618: Non-nullable field '_mockShiftService' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable. [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Recruitment\CandidateServiceTests.cs(32,63): error CS0117: 'Candidate' does not contain a definition for 'VacancyId' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Recruitment\CandidateServiceTests.cs(33,63): error CS0117: 'Candidate' does not contain a definition for 'VacancyId' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Attendance\AttendanceServiceTests.cs(18,42): warning CS0169: The field 'AttendanceServiceTests._mockShiftService' is never used [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+
+Build FAILED.
+
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Attendance\AttendanceServiceTests.cs(23,12): warning CS8618: Non-nullable field '_mockShiftService' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable. [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Attendance\AttendanceServiceTests.cs(18,42): warning CS0169: The field 'AttendanceServiceTests._mockShiftService' is never used [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Recruitment\CandidateServiceTests.cs(32,63): error CS0117: 'Candidate' does not contain a definition for 'VacancyId' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Recruitment\CandidateServiceTests.cs(33,63): error CS0117: 'Candidate' does not contain a definition for 'VacancyId' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+    2 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:01.47

@@ -1,0 +1,153 @@
+﻿using Employee.Application.Constants;
+using Employee.Application.Dtos;
+using Employee.Application.Exceptions;
+using Employee.Application.Interfaces;
+using Employee.Application.Services;
+using Employee.Domain.Entities;
+using Moq;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace Employee.UnitTests
+{
+    public class AuthServiceTests
+    {
+        //1. khai bao cac Mock
+        private readonly Mock<IUserRepository> _mockUserRepo;
+        private readonly Mock<IPasswordHasher> _mockHasher;
+        private readonly Mock<ITokenService> _mockTokenService;
+
+        //doi tuong chinh can test
+        private readonly AuthService _authService;
+
+        public AuthServiceTests()
+        {
+            _mockUserRepo = new Mock<IUserRepository>();
+            _mockHasher = new Mock<IPasswordHasher>();
+            _mockTokenService = new Mock<ITokenService>();
+
+            _authService = new AuthService(
+                    _mockUserRepo.Object,
+                    _mockHasher.Object,
+                    _mockTokenService.Object
+                );
+        }
+
+        //test case 1: Dang ky thanh cong
+        [Fact]
+        public async Task Register_ShouldReturnSuccess_WhenUserIsValid()
+        {
+            var registerDto = new RegisterDto
+            {
+                Username = "newuser",
+                Password = "123"
+            };
+
+            _mockUserRepo.Setup(repo => repo.GetByUsernameAsync(registerDto.Username)).ReturnsAsync((User?)null);
+
+            _mockHasher.Setup(x => x.Hash(registerDto.Password)).Returns("hashed_123");
+
+            _mockTokenService.Setup(x => x.GenerateToken(It.IsAny<User>()))
+                 .Returns("jwt_token_fake");
+
+            var result = await _authService.RegisterAsync(registerDto);
+
+            //Ket qua tra ve khong duoc null
+            Assert.NotNull(result);
+
+            //Username tra ve phai dung
+            Assert.Equal("newuser", result.Username);
+
+            Assert.Equal("jwt_token_fake", result.Token);
+
+            //Kiem tra xem ham AddAsync co duoc goi dung mot lam khong
+            _mockUserRepo.Verify(repo => repo.AddAsync(It.IsAny<User>()), Times.Once);
+        }
+
+        //test case 2: dang ky that bai do trung ten
+        [Fact]
+        public async Task Register_ShouldThrowException_WhenUserAlreadyExists()
+        {
+            var dto = new RegisterDto { Username = "existingUser", Password = "123" };
+
+            var fakeUser = new User { Username = "existingUser" };
+            _mockUserRepo.Setup(repo => repo.GetByUsernameAsync(dto.Username))
+                         .ReturnsAsync(fakeUser);
+            var exception = await Assert.ThrowsAsync<BusinessRuleViolationException>(() => _authService.RegisterAsync(dto));
+
+            var expectedMsg = string.Format(DevMessages.Auth.UserAlreadyExists, dto.Username);
+
+            Assert.Equal(expectedMsg, exception.Message);
+
+            _mockUserRepo.Verify(repo => repo.AddAsync(It.IsAny<User>()), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task Login_ShouldReturnToken_WhenCredentialsAreCorrect()
+        {
+            // --- ARRANGE ---
+            var loginDto = new LoginDto { Username = "admin", Password = "123" };
+
+            // 1. Giả lập tìm thấy User trong DB (có sẵn Hash Pass)
+            var userInDb = new User
+            {
+                Username = "admin",
+                PasswordHash = "hashed_123", // Pass trong DB là dạng mã hóa
+                Role = "User"
+            };
+            _mockUserRepo.Setup(x => x.GetByUsernameAsync("admin"))
+                         .ReturnsAsync(userInDb);
+
+            // 2. Giả lập việc check pass (So sánh "123" và "hashed_123" là ĐÚNG)
+            _mockHasher.Setup(x => x.Verify("123", "hashed_123"))
+                       .Returns(true);
+
+            // 3. Giả lập việc sinh Token
+            _mockTokenService.Setup(x => x.GenerateToken(userInDb))
+                             .Returns("fake-jwt-token-xyz");
+
+            // --- ACT ---
+            var result = await _authService.LoginAsync(loginDto);
+
+            // --- ASSERT ---
+            Assert.NotNull(result);
+            Assert.Equal("fake-jwt-token-xyz", result.Token); // Token trả về phải giống mock
+        }
+
+        // KỊCH BẢN 2: Sai tài khoản (User không tồn tại)
+        [Fact]
+        public async Task Login_ShouldThrow_WhenUserNotFound()
+        {
+            // --- ARRANGE ---
+            var loginDto = new LoginDto { Username = "ghost", Password = "123" };
+
+            // Giả lập tìm không thấy
+            _mockUserRepo.Setup(x => x.GetByUsernameAsync("ghost"))
+                         .ReturnsAsync((User?)null);
+
+            // --- ACT & ASSERT ---
+            var exception = await Assert.ThrowsAsync<BusinessRuleViolationException>(() => _authService.LoginAsync(loginDto));
+            Assert.Contains(DevMessages.Auth.UserNotFound, exception.Message); // Check thông báo lỗi
+        }
+
+        // KỊCH BẢN 3: Sai mật khẩu
+        [Fact]
+        public async Task Login_ShouldThrow_WhenPasswordIsWrong()
+        {
+            // --- ARRANGE ---
+            var loginDto = new LoginDto { Username = "admin", Password = "wrong_password" };
+            var userInDb = new User { Username = "admin", PasswordHash = "hashed_123" };
+
+            // Tìm thấy user
+            _mockUserRepo.Setup(x => x.GetByUsernameAsync("admin")).ReturnsAsync(userInDb);
+
+            // NHƯNG check pass trả về FALSE
+            _mockHasher.Setup(x => x.Verify("wrong_password", "hashed_123")).Returns(false);
+
+            // --- ACT & ASSERT ---
+            var exception = await Assert.ThrowsAsync<BusinessRuleViolationException>(() => _authService.LoginAsync(loginDto));
+            Assert.Contains("Sai tài khoản hoặc mật khẩu", exception.Message);
+        }
+    }
+}

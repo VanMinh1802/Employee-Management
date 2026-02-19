@@ -1,0 +1,23 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Employee.Domain -> D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Domain\bin\Debug\net8.0\Employee.Domain.dll
+  Employee.Application -> D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.Application\bin\Debug\net8.0\Employee.Application.dll
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\HumanResource\Commands\EmployeeCommandTests.cs(59,51): error CS0117: 'PersonalInfo' does not contain a definition for 'DateOfBirth' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\HumanResource\Commands\EmployeeCommandTests.cs(60,30): error CS0029: Cannot implicitly convert type 'Employee.Domain.Entities.ValueObjects.JobDetails' to 'Employee.Application.Features.HumanResource.Dtos.JobDetailsDto' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\HumanResource\Commands\EmployeeCommandTests.cs(83,51): error CS0117: 'PersonalInfo' does not contain a definition for 'DateOfBirth' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\HumanResource\Commands\EmployeeCommandTests.cs(112,30): error CS0029: Cannot implicitly convert type 'Employee.Domain.Entities.ValueObjects.JobDetails' to 'Employee.Application.Features.HumanResource.Dtos.JobDetailsDto' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Organization\PositionServiceTests.cs(105,31): warning CS8600: Converting null literal or possible null value to non-nullable type. [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Organization\DepartmentServiceTests.cs(102,31): warning CS8600: Converting null literal or possible null value to non-nullable type. [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+
+Build FAILED.
+
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Organization\PositionServiceTests.cs(105,31): warning CS8600: Converting null literal or possible null value to non-nullable type. [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\Organization\DepartmentServiceTests.cs(102,31): warning CS8600: Converting null literal or possible null value to non-nullable type. [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\HumanResource\Commands\EmployeeCommandTests.cs(59,51): error CS0117: 'PersonalInfo' does not contain a definition for 'DateOfBirth' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\HumanResource\Commands\EmployeeCommandTests.cs(60,30): error CS0029: Cannot implicitly convert type 'Employee.Domain.Entities.ValueObjects.JobDetails' to 'Employee.Application.Features.HumanResource.Dtos.JobDetailsDto' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\HumanResource\Commands\EmployeeCommandTests.cs(83,51): error CS0117: 'PersonalInfo' does not contain a definition for 'DateOfBirth' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Features\HumanResource\Commands\EmployeeCommandTests.cs(112,30): error CS0029: Cannot implicitly convert type 'Employee.Domain.Entities.ValueObjects.JobDetails' to 'Employee.Application.Features.HumanResource.Dtos.JobDetailsDto' [D:\C_Sharp_.Net\tutorial_project\EmployeeCleanArch\Employee.UnitTests\Employee.UnitTests.csproj]
+    2 Warning(s)
+    4 Error(s)
+
+Time Elapsed 00:00:01.46

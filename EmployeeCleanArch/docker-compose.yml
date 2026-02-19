@@ -1,0 +1,60 @@
+version: "3.8"
+
+services:
+  # 1. Database Service (MongoDB)
+  app_db:
+    image: mongo:latest
+    container_name: employee_mongo_db
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      # C2-FIX: MongoDB Authentication
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER:-admin}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD:-SecureP@ssw0rd!}
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - employee_network
+
+  # 2. Backend Service (.NET API)
+  app_backend:
+    container_name: employee_api
+    build:
+      context: .
+      dockerfile: Employee.API/Dockerfile
+    restart: on-failure
+    ports:
+      - "5000:8080" # Map port 5000 của máy Host vào port 8080 của Container
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      # C2-FIX: Connection string with MongoDB auth credentials
+      - EmployeeDatabaseSettings__ConnectionString=mongodb://${MONGO_USER:-admin}:${MONGO_PASSWORD:-SecureP@ssw0rd!}@app_db:27017
+      - EmployeeDatabaseSettings__DatabaseName=EmployeeCleanDB
+      - RedisSettings__ConnectionString=app_cache:6379
+      # C1-FIX: JWT Key from environment variable (override in production!)
+      - JwtSettings__Key=${JWT_SECRET_KEY:-YourDev_Secret_Key_Change_In_Production_Min32Chars!}
+      - JwtSettings__Issuer=EmployeeAPI
+      - JwtSettings__Audience=EmployeeClient
+    depends_on:
+      - app_db
+    networks:
+      - employee_network
+
+  # 3. Redis Caching Service
+  app_cache:
+    image: redis:alpine
+    container_name: employee_redis_cache
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - employee_network
+
+# Define Volumes & Networks
+volumes:
+  mongo_data:
+
+networks:
+  employee_network:
+    driver: bridge

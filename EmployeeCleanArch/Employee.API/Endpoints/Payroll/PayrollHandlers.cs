@@ -1,0 +1,100 @@
+﻿using Employee.API.Common;
+using Employee.Application.Common.Interfaces;
+using Employee.Application.Common.Interfaces.Organization.IService;
+using Employee.Application.Common.Models;
+using Employee.Application.Features.Payroll.Dtos;
+using Employee.Domain.Constants;
+using Microsoft.AspNetCore.Mvc;
+using MediatR;
+using Employee.Application.Features.Payroll.Commands.GeneratePayroll;
+using Employee.Application.Features.Payroll.Commands.MarkPayrollPaid;
+
+namespace Employee.API.Endpoints.Payroll
+{
+  public static class PayrollHandlers
+  {
+    public static async Task<IResult> GetPagedList(
+      [FromBody] PaginationParams pagination,
+      IPayrollService service)
+    {
+      var result = await service.GetPagedListAsync(pagination);
+      return ResultUtils.Success(result, "Retrieved paginated payroll list successfully.");
+    }
+
+    public static async Task<IResult> GetByMonthPagedList(
+      [FromQuery] string month,
+      [FromBody] PaginationParams pagination,
+      IPayrollService service)
+    {
+      var result = await service.GetByMonthPagedAsync(month, pagination);
+      return ResultUtils.Success(result, $"Retrieved paginated payroll for {month} successfully.");
+    }
+
+    // 1. GET MY HISTORY
+    public static async Task<IResult> GetMyHistory(
+        ICurrentUser currentUser,
+        IPayrollService service)
+    {
+      var list = await service.GetMyHistoryAsync(currentUser.EmployeeId ?? currentUser.UserId);
+      return ResultUtils.Success(list);
+    }
+
+    // 2. GET BY ID (Chi tiết 1 phiếu lương)
+    public static async Task<IResult> GetById(string id, IPayrollService service)
+    {
+      var item = await service.GetByIdAsync(id);
+      return ResultUtils.Success(item);
+    }
+
+    // 3. GET BY MONTH (Admin/HR xem bảng tổng hợp)
+    public static async Task<IResult> GetByMonth(
+        [FromQuery] string month,
+        [AsParameters] PaginationParams pagination,
+        IPayrollService service)
+    {
+      // Nếu không truyền month, lấy tháng hiện tại
+      if (string.IsNullOrEmpty(month)) month = DateTime.UtcNow.ToString("MM-yyyy");
+
+      var list = await service.GetByMonthPagedAsync(month, pagination);
+      return ResultUtils.Success(list);
+    }
+
+    // 4. GENERATE PAYROLL (Tính lương - CQRS)
+    public static async Task<IResult> Generate(
+        [FromBody] GeneratePayrollDto dto,
+        ISender sender)
+    {
+      var command = new GeneratePayrollCommand
+      {
+        Month = dto.Month
+        // EmployeeIds mapping if needed
+      };
+
+      int count = await sender.Send(command);
+
+      return ResultUtils.Success($"Payroll calculation completed. Processed {count} records via CQRS.");
+    }
+
+    // 5. UPDATE STATUS (Duyệt/Thanh toán - CQRS)
+    public static async Task<IResult> UpdateStatus(
+        string id,
+        [FromBody] UpdatePayrollStatusDto dto,
+        ISender sender)
+    {
+      if (id != dto.Id) return ResultUtils.Fail(ErrorCodes.InvalidData, "ID mismatch");
+
+      // Map DTO status to Command
+      // Assuming "Paid" is the target status for now.
+      var isPaid = dto.Status.Equals("Paid", StringComparison.OrdinalIgnoreCase);
+
+      var command = new MarkPayrollPaidCommand
+      {
+        PayrollId = id,
+        IsPaid = isPaid
+      };
+
+      await sender.Send(command);
+      return ResultUtils.Success($"Payroll status updated via CQRS.");
+    }
+  }
+}
