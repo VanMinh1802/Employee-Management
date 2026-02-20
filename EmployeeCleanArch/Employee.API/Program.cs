@@ -37,6 +37,22 @@ builder.Host.UseSerilog((context, parser, configuration) =>
 builder.Services.AddCarter();
 builder.Services.AddEndpointsApiExplorer();
 
+// NEW: API Versioning
+builder.Services.AddApiVersioning(options =>
+{
+  options.DefaultApiVersion = new Asp.Versioning.ApiVersion(1);
+  options.ReportApiVersions = true;
+  options.AssumeDefaultVersionWhenUnspecified = true;
+  options.ApiVersionReader = Asp.Versioning.ApiVersionReader.Combine(
+      new Asp.Versioning.UrlSegmentApiVersionReader(),
+      new Asp.Versioning.HeaderApiVersionReader("X-Api-Version"));
+})
+.AddApiExplorer(options =>
+{
+  options.GroupNameFormat = "'v'V";
+  options.SubstituteApiVersionInUrl = true;
+});
+
 // 1.2. MongoDb Identity Configuration
 var mongoDbSettings = builder.Configuration.GetSection("EmployeeDatabaseSettings").Get<MongoDbSettings>();
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
@@ -153,7 +169,7 @@ builder.Services.AddRateLimiter(options =>
   // Auth endpoints: 10 requests per minute per IP
   options.AddFixedWindowLimiter("auth", opt =>
   {
-    opt.PermitLimit = 10;
+    opt.PermitLimit = builder.Environment.IsEnvironment("Testing") ? 1000 : 10;
     opt.Window = TimeSpan.FromMinutes(1);
     opt.QueueLimit = 0;
   });
@@ -161,7 +177,7 @@ builder.Services.AddRateLimiter(options =>
   // General API: 100 requests per minute per IP
   options.AddFixedWindowLimiter("general", opt =>
   {
-    opt.PermitLimit = 100;
+    opt.PermitLimit = builder.Environment.IsEnvironment("Testing") ? 1000 : 100;
     opt.Window = TimeSpan.FromMinutes(1);
     opt.QueueLimit = 5;
   });
@@ -201,7 +217,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 // 2.2. Development Swagger
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
 {
   app.UseSwagger();
   app.UseSwaggerUI();
@@ -215,7 +231,17 @@ app.UseAuthorization();
 app.UseStaticFiles();
 
 // 2.4. Map Endpoints (Carter)
-app.MapCarter();
+// 2.4. Map Endpoints (Carter) with API Versioning
+var versionSet = app.NewApiVersionSet()
+    .HasApiVersion(new Asp.Versioning.ApiVersion(1))
+    .ReportApiVersions()
+    .Build();
+
+// Map default /api routes (implicit v1) and associate with version set
+// This enables "api-supported-versions" headers and swagger grouping
+app.MapGroup("")
+   .WithApiVersionSet(versionSet)
+   .MapCarter();
 
 // N2-FIX: Health Check endpoint
 app.MapHealthChecks("/health");
